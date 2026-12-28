@@ -1,0 +1,95 @@
+@model DrinkStore.Areas.Admin.Models.OptionsIndexViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Quản lý Size & Topping";
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+}
+<div class="admin-management py-4">
+    <div class="admin-heading">
+        <div>
+            <p class="eyebrow" style="color:var(--accent);margin-bottom:4px;">I-HUTECH / QUẢN TRỊ</p>
+            <h2>Quản lý Size &amp; Topping</h2>
+        </div>
+    </div>
+    @if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+    @if (TempData["Error"] is string err) { <div class="alert alert-danger">@err</div> }
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-bold">1. Kích cỡ đồ uống (Size)</div>
+                <div class="card-body">
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm align-middle">
+                            <thead><tr><th>Mã</th><th>Tên hiển thị</th><th>Phụ thu</th><th>Hệ số NL</th><th>Trạng thái</th><th></th></tr></thead>
+                            <tbody>
+                                @foreach (var s in Model.Sizes)
+                                {
+                                    <tr>
+                                        <td class="fw-bold">@s.Code</td>
+                                        <td>@s.Name</td>
+                                        <td>@s.PriceAdjustment.ToString("+#,##0;-#,##0;0", vi) ₫</td>
+                                        <td>@s.RecipeMultiplier.ToString("0.00", CultureInfo.InvariantCulture)x</td>
+                                        <td><span class="badge @(s.Active ? "bg-success" : "bg-secondary")">@(s.Active ? "Bật" : "Ẩn")</span></td>
+                                        <td class="text-nowrap">
+                                            <a class="btn btn-sm btn-outline-secondary" asp-action="EditSize" asp-route-id="@s.SizeId">Sửa</a>
+                                            <form asp-action="ToggleSize" asp-route-id="@s.SizeId" method="post" class="d-inline">
+                                                <button class="btn btn-sm btn-outline-primary" type="submit">@(s.Active ? "Ẩn" : "Bật")</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <hr />
+                    <h6 class="fw-bold mb-2">Thêm Size mới</h6>
+                    <form asp-action="CreateSize" method="post" class="row g-2">
+                        <div class="col-3"><input name="code" class="form-control form-control-sm" placeholder="XL" maxlength="10" required /></div>
+                        <div class="col-5"><input name="name" class="form-control form-control-sm" placeholder="Size XL (Rất lớn)" required /></div>
+                        <div class="col-4"><input name="priceAdjustment" type="number" step="1000" value="12000" class="form-control form-control-sm" placeholder="Phụ thu" /></div>
+                        <div class="col-5"><input name="recipeMultiplier" type="number" step="0.05" min="0.1" value="1.5" class="form-control form-control-sm" placeholder="Hệ số NL (vd: 1.5)" /></div>
+                        <div class="col-3"><input name="displayOrder" type="number" value="4" class="form-control form-control-sm" placeholder="Thứ tự" /></div>
+                        <div class="col-4"><button class="btn btn-primary btn-sm w-100" type="submit">+ Thêm Size</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-bold">2. Danh sách Topping</div>
+                <div class="card-body">
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm align-middle">
+                            <thead><tr><th>Tên Topping</th><th>Giá thêm</th><th>Trạng thái</th><th></th></tr></thead>
+                            <tbody>
+                                @foreach (var t in Model.Toppings)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@t.Name</td>
+                                        <td>+@t.Price.ToString("N0", vi) ₫</td>
+                                        <td><span class="badge @(t.Active ? "bg-success" : "bg-secondary")">@(t.Active ? "Đang bán" : "Tạm ngưng")</span></td>
+                                        <td class="text-nowrap">
+                                            <a class="btn btn-sm btn-outline-secondary" asp-action="EditTopping" asp-route-id="@t.ToppingId">Sửa</a>
+                                            <form asp-action="ToggleTopping" asp-route-id="@t.ToppingId" method="post" class="d-inline">
+                                                <button class="btn btn-sm btn-outline-primary" type="submit">@(t.Active ? "Ẩn" : "Bật")</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <hr />
+                    <h6 class="fw-bold mb-2">Thêm Topping mới</h6>
+                    <form asp-action="CreateTopping" method="post" class="row g-2">
+                        <div class="col-5"><input name="name" class="form-control form-control-sm" placeholder="Ví dụ: Thạch dừa" required /></div>
+                        <div class="col-4"><input name="price" type="number" step="1000" min="0" value="8000" class="form-control form-control-sm" placeholder="Giá (VNĐ)" required /></div>
+                        <div class="col-3"><button class="btn btn-primary btn-sm w-100" type="submit">+ Thêm</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

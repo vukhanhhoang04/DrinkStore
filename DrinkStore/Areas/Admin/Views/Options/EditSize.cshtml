@@ -1,0 +1,15 @@
+@model DrinkStore.Models.DrinkSize
+@{ ViewData["Title"] = "Sửa Size"; }
+<div class="container py-4" style="max-width:600px;">
+    <h2 class="mb-3">Sửa Size @Model.Code</h2>
+    <form asp-action="EditSize" asp-route-id="@Model.SizeId" method="post" class="card card-body shadow-sm">
+        <input type="hidden" asp-for="SizeId" />
+        <div class="mb-3"><label asp-for="Code" class="form-label">Mã Size</label><input asp-for="Code" class="form-control" required /></div>
+        <div class="mb-3"><label asp-for="Name" class="form-label">Tên hiển thị</label><input asp-for="Name" class="form-control" required /></div>
+        <div class="mb-3"><label asp-for="PriceAdjustment" class="form-label">Phụ thu giá (VNĐ)</label><input asp-for="PriceAdjustment" type="number" step="1000" class="form-control" /></div>
+        <div class="mb-3"><label asp-for="RecipeMultiplier" class="form-label">Hệ số định lượng nguyên liệu</label><input asp-for="RecipeMultiplier" type="number" step="0.05" min="0.1" class="form-control" /></div>
+        <div class="mb-3"><label asp-for="DisplayOrder" class="form-label">Thứ tự</label><input asp-for="DisplayOrder" type="number" class="form-control" /></div>
+        <div class="form-check mb-3"><input asp-for="Active" class="form-check-input" /><label asp-for="Active" class="form-check-label">Đang áp dụng</label></div>
+        <div class="d-flex gap-2"><button class="btn btn-primary" type="submit">Lưu thay đổi</button><a class="btn btn-outline-secondary" asp-action="Index">Hủy</a></div>
+    </form>
+</div>

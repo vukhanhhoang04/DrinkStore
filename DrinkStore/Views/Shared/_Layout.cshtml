@@ -9,20 +9,31 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#234bd7" />
-    <title>@ViewData["Title"] · DrinkStore</title>
+    <meta name="theme-color" content="#b22830" />
+    <title>@ViewData["Title"] · I-Hutech Coffee &amp; Tea</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/DrinkStore.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/fresh.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/ihutech.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="@(isAdmin ? "admin-page" : "store-page") @(isHome ? "home-page" : "inner-page")">
     <a class="skip-link" href="#main-content">Bỏ qua điều hướng</a>
     <header class="site-header">
         <nav class="navbar navbar-expand-xl page-width" aria-label="Điều hướng chính">
-            <a class="brand" asp-area="" asp-controller="Home" asp-action="Index"><span class="brand-symbol" aria-hidden="true">d<span> /</span></span><span>drinkstore<small>COFFEE & TEA</small></span></a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#store-navigation" aria-controls="store-navigation" aria-expanded="false" aria-label="Mở điều hướng"><span class="navbar-toggler-icon"></span></button>
+            <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">
+                <span class="brand-crest" aria-hidden="true">IH</span>
+                <span class="brand-text">
+                    <span class="brand-name">I-Hutech</span>
+                    <small>COFFEE &amp; TEA</small>
+                </span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#store-navigation" aria-controls="store-navigation" aria-expanded="false" aria-label="Mở điều hướng">
+                <span class="navbar-toggler-icon"></span>
+            </button>
             <div class="collapse navbar-collapse" id="store-navigation">
                 <div class="navbar-nav mx-auto">
                     <a class="nav-link @(isHome ? "active" : "")" aria-current="@(isHome ? "page" : null)" asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a>
@@ -33,27 +44,42 @@
                         <a class="nav-link @(!isAdmin && controller == "Cart" ? "active" : "")" aria-current="@(!isAdmin && controller == "Cart" ? "page" : null)" asp-area="" asp-controller="Cart" asp-action="Index">Giỏ hàng</a>
                         <a class="nav-link @(!isAdmin && controller == "Checkout" && action == "MyOrders" ? "active" : "")" aria-current="@(!isAdmin && controller == "Checkout" && action == "MyOrders" ? "page" : null)" asp-area="" asp-controller="Checkout" asp-action="MyOrders">Đơn hàng</a>
                     }
-                    @if (User.IsInRole("ShiftManager"))
+                    @if (User.IsInRole("Staff") && !User.IsInRole("Admin") && !User.IsInRole("ShiftManager"))
+                    {
+                        <a class="nav-link @(isAdmin && controller == "Orders" ? "active" : "")" aria-current="@(isAdmin && controller == "Orders" ? "page" : null)" asp-area="Admin" asp-controller="Orders" asp-action="Index" asp-route-inProgress="true">Xử lý đơn hàng</a>
+                    }
+                    @if (User.IsInRole("Admin") || User.IsInRole("ShiftManager"))
                     {
                         <div class="nav-item dropdown admin-navigation">
                             <button class="nav-link dropdown-toggle @(isAdmin ? "active" : "")" id="admin-navigation-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Quản trị</button>
                             <ul class="dropdown-menu" aria-labelledby="admin-navigation-toggle">
-                                <li><a class="dropdown-item @(isAdmin && controller == "Dashboard" ? "active" : "")" aria-current="@(isAdmin && controller == "Dashboard" ? "page" : null)" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Tổng quan</a></li>
-                                <li><a class="dropdown-item @(isAdmin && controller == "Orders" ? "active" : "")" aria-current="@(isAdmin && controller == "Orders" ? "page" : null)" asp-area="Admin" asp-controller="Orders" asp-action="Index">Quản lý đơn hàng</a></li>
-                                <li><a class="dropdown-item @(isAdmin && controller == "Menu" ? "active" : "")" aria-current="@(isAdmin && controller == "Menu" ? "page" : null)" asp-area="Admin" asp-controller="Menu" asp-action="Index">Quản lý đồ uống</a></li>
-                                <li><a class="dropdown-item @(isAdmin && controller == "Ingredients" ? "active" : "")" aria-current="@(isAdmin && controller == "Ingredients" ? "page" : null)" asp-area="Admin" asp-controller="Ingredients" asp-action="Index">Quản lý nguyên liệu</a></li>
-                                <li><a class="dropdown-item @(isAdmin && controller == "Coupons" ? "active" : "")" aria-current="@(isAdmin && controller == "Coupons" ? "page" : null)" asp-area="Admin" asp-controller="Coupons" asp-action="Index">Quản lý mã giảm giá</a></li>
+                                <li><a class="dropdown-item @(isAdmin && controller == "Dashboard" ? "active" : "")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Tổng quan &amp; Thống kê</a></li>
+                                <li><a class="dropdown-item @(isAdmin && controller == "Orders" ? "active" : "")" asp-area="Admin" asp-controller="Orders" asp-action="Index">Quản lý đơn hàng</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li><a class="dropdown-item @(isAdmin && controller == "Categories" ? "active" : "")" asp-area="Admin" asp-controller="Categories" asp-action="Index">Quản lý danh mục</a></li>
+                                <li><a class="dropdown-item @(isAdmin && controller == "Menu" ? "active" : "")" asp-area="Admin" asp-controller="Menu" asp-action="Index">Quản lý sản phẩm</a></li>
+                                <li><a class="dropdown-item @(isAdmin && controller == "Options" ? "active" : "")" asp-area="Admin" asp-controller="Options" asp-action="Index">Quản lý Size &amp; Topping</a></li>
+                                <li><a class="dropdown-item @(isAdmin && controller == "Ingredients" ? "active" : "")" asp-area="Admin" asp-controller="Ingredients" asp-action="Index">Quản lý kho nguyên liệu</a></li>
+                                <li><a class="dropdown-item @(isAdmin && controller == "Coupons" ? "active" : "")" asp-area="Admin" asp-controller="Coupons" asp-action="Index">Quản lý mã giảm giá</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li><a class="dropdown-item @(isAdmin && controller == "Staff" ? "active" : "")" asp-area="Admin" asp-controller="Staff" asp-action="Index">Quản lý nhân viên</a></li>
+                                <li><a class="dropdown-item @(isAdmin && controller == "Accounts" ? "active" : "")" asp-area="Admin" asp-controller="Accounts" asp-action="Index">Tài khoản &amp; Phân quyền</a></li>
                             </ul>
                         </div>
                     }
                 </div>
                 <div class="account-nav">
-                    @if (User.Identity?.IsAuthenticated == true) {
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
                         <span class="account-name" title="@User.Identity.Name">Chào, @User.Identity.Name</span>
-                        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post"><button class="btn btn-outline-primary btn-sm" type="submit">Đăng xuất</button></form>
-                    } else {
+                        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                            <button class="btn btn-header-outline btn-sm" type="submit">Đăng xuất</button>
+                        </form>
+                    }
+                    else
+                    {
                         <a class="login-link" asp-area="" asp-controller="Account" asp-action="Login">Đăng nhập</a>
-                        <a class="btn btn-primary btn-sm" asp-area="" asp-controller="Account" asp-action="Register">Đăng ký <span aria-hidden="true">↗</span></a>
+                        <a class="btn btn-header-cta btn-sm" asp-area="" asp-controller="Account" asp-action="Register">Đăng ký <span aria-hidden="true">↗</span></a>
                     }
                 </div>
             </div>
@@ -62,11 +88,28 @@
     <main id="main-content" class="main-content @(isHome ? "" : "page-width")" tabindex="-1">@RenderBody()</main>
     <footer class="site-footer">
         <div class="page-width footer-main">
-            <div class="footer-identity"><a class="footer-wordmark" asp-area="" asp-controller="Home" asp-action="Index">drinkstore.</a><p>Cà phê đúng gu, trà thơm vừa vị.<br />Một chút tươi mới cho ngày của bạn.</p><a class="footer-menu-link" asp-area="" asp-controller="Menu" asp-action="Index">Khám phá thực đơn <span aria-hidden="true">↗</span></a></div>
-            <nav class="footer-navigation" aria-label="Khám phá DrinkStore"><h2>Khám phá</h2><a asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a><a asp-area="" asp-controller="Menu" asp-action="Index">Thực đơn đồ uống</a><a href="@Url.Action("Index", "Home", new { area = "" })#our-story">Câu chuyện của chúng mình</a></nav>
-            <nav class="footer-navigation" aria-label="Tài khoản và thông tin"><h2>Tài khoản & thông tin</h2><a asp-area="" asp-controller="Account" asp-action="Login">Đăng nhập</a><a asp-area="" asp-controller="Account" asp-action="Register">Tạo tài khoản</a><a asp-area="" asp-controller="Home" asp-action="Privacy">Chính sách riêng tư</a></nav>
+            <div class="footer-identity">
+                <a class="footer-wordmark" asp-area="" asp-controller="Home" asp-action="Index">I-Hutech<span>.</span></a>
+                <p>Đậm vị cà phê phin Việt Nam, thanh mát vị trà chọn lọc. Điểm hẹn quen thuộc mỗi ngày cùng I-Hutech Coffee &amp; Tea.</p>
+                <a class="footer-menu-link" asp-area="" asp-controller="Menu" asp-action="Index">Khám phá thực đơn <span aria-hidden="true">↗</span></a>
+            </div>
+            <nav class="footer-navigation" aria-label="Khám phá I-Hutech">
+                <h2>Khám phá</h2>
+                <a asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a>
+                <a asp-area="" asp-controller="Menu" asp-action="Index">Thực đơn đồ uống</a>
+                <a href="@Url.Action("Index", "Home", new { area = "" })#our-story">Câu chuyện I-Hutech</a>
+            </nav>
+            <nav class="footer-navigation" aria-label="Tài khoản và thông tin">
+                <h2>Tài khoản &amp; hỗ trợ</h2>
+                <a asp-area="" asp-controller="Account" asp-action="Login">Đăng nhập</a>
+                <a asp-area="" asp-controller="Account" asp-action="Register">Tạo tài khoản</a>
+                <a asp-area="" asp-controller="Home" asp-action="Privacy">Chính sách riêng tư</a>
+            </nav>
         </div>
-        <div class="page-width footer-bottom"><span>© @DateTime.Now.Year DrinkStore</span><span>Một ly ngon. Một ngày vui.</span></div>
+        <div class="page-width footer-bottom">
+            <span>© @DateTime.Now.Year I-Hutech Coffee &amp; Tea. All rights reserved.</span>
+            <span>Tự hào hương vị Việt · Phục vụ tận tâm mỗi ngày.</span>
+        </div>
     </footer>
     <button class="back-to-top" type="button" aria-label="Lên đầu trang" title="Lên đầu trang" hidden><span aria-hidden="true">↑</span></button>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

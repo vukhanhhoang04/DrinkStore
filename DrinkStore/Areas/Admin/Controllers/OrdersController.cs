@@ -9,27 +9,49 @@ using Microsoft.EntityFrameworkCore;
 namespace DrinkStore.Areas.Admin.Controllers
 {
     [Area("Admin")]
-    [Authorize(Roles = "ShiftManager")]
+    [Authorize(Roles = "Admin,ShiftManager,Staff")]
     public class OrdersController : Controller
     {
         private readonly DrinkStoreDb _context;
         public OrdersController(DrinkStoreDb context) => _context = context;
 
         [HttpGet]
-        public async Task<IActionResult> Index(string? search, OrderStatus? status)
+        public async Task<IActionResult> Index(string? search, OrderStatus? status, bool inProgress = false)
         {
-            var query = _context.Orders.AsNoTracking().Include(x => x.Customer).AsQueryable();
+            var query = _context.Orders.AsNoTracking()
+                .Include(x => x.Customer)
+                .Include(x => x.Payments)
+                .AsQueryable();
+
             if (!string.IsNullOrWhiteSpace(search))
             {
                 search = search.Trim();
                 if (int.TryParse(search, out var id))
-                    query = query.Where(x => x.OrderId == id || x.Customer.Name.Contains(search));
+                    query = query.Where(x => x.OrderId == id || x.Customer.Name.Contains(search) || x.Customer.Phone.Contains(search));
                 else
-                    query = query.Where(x => x.Customer.Name.Contains(search));
+                    query = query.Where(x => x.Customer.Name.Contains(search) || x.Customer.Phone.Contains(search));
             }
-            if (status.HasValue) query = query.Where(x => x.Status == status.Value);
+
+            if (inProgress)
+            {
+                query = query.Where(x =>
+                    x.Status == OrderStatus.Pending ||
+                    x.Status == OrderStatus.Confirmed ||
+                    x.Status == OrderStatus.Preparing);
+            }
+            else if (status.HasValue)
+            {
+                query = query.Where(x => x.Status == status.Value);
+            }
+
             ViewBag.Search = search;
             ViewBag.Status = status;
+            ViewBag.InProgress = inProgress;
+            ViewBag.InProgressCount = await _context.Orders.CountAsync(x =>
+                x.Status == OrderStatus.Pending ||
+                x.Status == OrderStatus.Confirmed ||
+                x.Status == OrderStatus.Preparing);
+
             return View(await query.OrderByDescending(x => x.OrderDate)
                 .ThenByDescending(x => x.OrderId).ToListAsync());
         }
@@ -39,6 +61,7 @@ namespace DrinkStore.Areas.Admin.Controllers
         {
             var order = await _context.Orders.AsNoTracking()
                 .Include(x => x.Customer)
+                .Include(x => x.Payments)
                 .Include(x => x.OrderItems).ThenInclude(x => x.MenuItem)
                 .FirstOrDefaultAsync(x => x.OrderId == id);
             return order == null ? NotFound() : View(order);
@@ -51,7 +74,6 @@ namespace DrinkStore.Areas.Admin.Controllers
             if (!Enum.IsDefined(typeof(OrderStatus), newStatus))
                 return BadRequest("Trạng thái không hợp lệ.");
 
-            // Khóa và transaction để không thể chuẩn bị/trừ kho hai lần đồng thời.
             await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
             try
             {
@@ -74,7 +96,6 @@ namespace DrinkStore.Areas.Admin.Controllers
                     return RedirectToAction(nameof(Details), new { id });
                 }
 
-                // Điều kiện trạng thái cũ ngăn ghi đè do thao tác đồng thời.
                 var changed = await _context.Orders
                     .Where(x => x.OrderId == id && x.Status == current.Value)
                     .ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, newStatus));
@@ -94,6 +115,13 @@ namespace DrinkStore.Areas.Admin.Controllers
                         TempData["Error"] = result.Error;
                         return RedirectToAction(nameof(Details), new { id });
                     }
+                }
+
+                if (newStatus == OrderStatus.Completed)
+                {
+                    await _context.Payments
+                        .Where(p => p.OrderId == id && p.Status == PaymentStatus.Pending)
+                        .ExecuteUpdateAsync(s => s.SetProperty(p => p.Status, PaymentStatus.Success));
                 }
 
                 await transaction.CommitAsync();

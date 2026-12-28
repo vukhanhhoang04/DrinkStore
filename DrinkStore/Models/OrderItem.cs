@@ -1,4 +1,4 @@
-﻿
+
 namespace DrinkStore.Models
 {
     public class OrderItem
@@ -15,13 +15,21 @@ namespace DrinkStore.Models
 
         public int Quantity { get; set; }
 
-        public string Size { get; set; } = "";
+        public string Size { get; set; } = "M";
+
+        public string SugarLevel { get; set; } = "100%";
+
+        public string IceLevel { get; set; } = "Đá vừa";
+
+        public string ToppingsSummary { get; set; } = "";
+
+        public decimal ToppingsTotal { get; set; }
 
         public decimal UnitPriceSnapshot { get; set; }
 
         public decimal GetSubtotal()
         {
-            return Quantity * UnitPriceSnapshot;
+            return Quantity * (UnitPriceSnapshot + ToppingsTotal);
         }
     }
 }

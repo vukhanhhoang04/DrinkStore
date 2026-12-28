@@ -1,0 +1,70 @@
+@model List<DrinkStore.Areas.Admin.Models.AccountRowViewModel>
+@{
+    ViewData["Title"] = "Quản lý tài khoản & Phân quyền";
+    var allRoles = ViewBag.AllRoles as List<string> ?? new List<string>();
+    string? selectedRole = ViewBag.Role;
+}
+<div class="admin-management py-4">
+    <div class="admin-heading">
+        <div>
+            <p class="eyebrow" style="color:var(--accent);margin-bottom:4px;">I-HUTECH / QUẢN TRỊ</p>
+            <h2>Quản lý tài khoản &amp; Phân quyền</h2>
+        </div>
+        <a class="btn btn-outline-primary" asp-controller="Staff" asp-action="Create">+ Thêm nhân viên</a>
+    </div>
+    @if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+    @if (TempData["Error"] is string err) { <div class="alert alert-danger">@err</div> }
+
+    <form method="get" class="admin-filters">
+        <input name="search" value="@ViewBag.Search" class="form-control" placeholder="Tìm theo họ tên hoặc email..." />
+        <select name="role" class="form-select" style="max-width:220px;">
+            <option value="">Tất cả vai trò</option>
+            @foreach (var r in allRoles)
+            {
+                <option value="@r" selected="@(selectedRole == r)">@r</option>
+            }
+        </select>
+        <button class="btn btn-primary" type="submit">Lọc</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Xóa lọc</a>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Họ và tên</th>
+                    <th>Email</th>
+                    <th>Vai trò (Phân quyền)</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var acc in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@(string.IsNullOrWhiteSpace(acc.FullName) ? "(Chưa đặt tên)" : acc.FullName)</td>
+                        <td>@acc.Email</td>
+                        <td>
+                            @foreach (var r in acc.Roles)
+                            {
+                                var badge = r switch { "Admin" => "bg-danger", "ShiftManager" => "bg-dark", "Staff" => "bg-warning text-dark", _ => "bg-secondary" };
+                                <span class="badge @badge me-1">@r</span>
+                            }
+                        </td>
+                        <td>
+                            @if (acc.IsLockedOut) { <span class="badge bg-danger">Đang khóa</span> }
+                            else { <span class="badge bg-success">Hoạt động</span> }
+                        </td>
+                        <td class="text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="EditRoles" asp-route-id="@acc.Id">Phân quyền</a>
+                            <form asp-action="ToggleLock" asp-route-id="@acc.Id" method="post" class="d-inline">
+                                <button class="btn btn-sm @(acc.IsLockedOut ? "btn-outline-success" : "btn-outline-danger")" type="submit">@(acc.IsLockedOut ? "Mở khóa" : "Khóa")</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

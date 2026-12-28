@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 
 namespace DrinkStore.Data
 {
@@ -12,7 +12,7 @@ namespace DrinkStore.Data
             var roleManager = scope.ServiceProvider
                 .GetRequiredService<RoleManager<IdentityRole>>();
 
-            string[] roles = { "Customer", "ShiftManager" };
+            string[] roles = { "Customer", "Staff", "ShiftManager", "Admin" };
 
             foreach (var role in roles)
             {

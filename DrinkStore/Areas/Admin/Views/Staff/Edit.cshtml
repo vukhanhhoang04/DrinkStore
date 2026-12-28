@@ -1,0 +1,23 @@
+@model DrinkStore.Areas.Admin.Models.EditStaffViewModel
+@{ ViewData["Title"] = "Sửa nhân viên"; }
+<div class="container py-4" style="max-width:720px;">
+    <h2 class="mb-3">Cập nhật nhân viên: @Model.FullName</h2>
+    <form asp-action="Edit" method="post" class="card card-body shadow-sm">
+        <input type="hidden" asp-for="UserId" />
+        <div class="row g-3">
+            <div class="col-md-6"><label asp-for="FullName" class="form-label">Họ và tên</label><input asp-for="FullName" class="form-control" required /></div>
+            <div class="col-md-6"><label class="form-label">Email</label><input value="@Model.Email" class="form-control" disabled /></div>
+            <div class="col-md-6"><label asp-for="EmployeeCode" class="form-label">Mã nhân viên</label><input asp-for="EmployeeCode" class="form-control" /></div>
+            <div class="col-md-6"><label asp-for="Phone" class="form-label">Số điện thoại</label><input asp-for="Phone" class="form-control" /></div>
+            <div class="col-md-6">
+                <label asp-for="Role" class="form-label">Vai trò</label>
+                <select asp-for="Role" class="form-select">
+                    <option value="Staff" selected="@(Model.Role == "Staff")">Nhân viên xử lý đơn (Staff)</option>
+                    <option value="ShiftManager" selected="@(Model.Role == "ShiftManager")">Quản lý ca (ShiftManager)</option>
+                </select>
+            </div>
+            <div class="col-md-6"><label asp-for="ShiftSchedule" class="form-label">Ca làm việc</label><input asp-for="ShiftSchedule" class="form-control" /></div>
+        </div>
+        <div class="d-flex gap-2 mt-4"><button class="btn btn-primary" type="submit">Lưu thay đổi</button><a class="btn btn-outline-secondary" asp-action="Index">Quay lại</a></div>
+    </form>
+</div>

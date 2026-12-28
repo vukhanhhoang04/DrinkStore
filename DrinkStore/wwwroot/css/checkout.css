@@ -15,7 +15,7 @@
 .checkout-coupon-controls .btn { flex-shrink: 0; white-space: nowrap; }
 .checkout-coupon-success { display: block; color: #206343; margin-top: 8px; }
 .checkout-panel > a:not(.btn) { font-size: .85rem; color: var(--accent); }
-.checkout-summary { background: #f1f5ff; }
+.checkout-summary { background: var(--surface, #f6efe6); }
 .checkout-items { padding: 0; margin: 0; list-style: none; }
 .checkout-items li { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
 .checkout-items li > div { min-width: 0; overflow-wrap: anywhere; }
@@ -30,14 +30,14 @@
 .checkout-success .checkout-heading { text-align: center; }
 .checkout-success-mark { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 22px; background: #e6f5ed; color: #206343; border-radius: 50%; font-size: 2rem; }
 .checkout-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
-.checkout-empty { text-align: center; padding: 48px 24px; background: #f5f7fc; }
+.checkout-empty { text-align: center; padding: 48px 24px; background: var(--surface, #f6efe6); }
 .checkout-order-list { display: grid; gap: 16px; }
 .checkout-order { display: flex; align-items: center; flex-wrap: wrap; gap: 20px; }
 .checkout-order > div { flex: 1; min-width: 220px; }
 .checkout-order h2 { margin-bottom: 8px; }
 .checkout-order p { margin: 0; }
 .checkout-order-total { color: var(--accent); white-space: nowrap; }
-.checkout-status { background: #edf2ff; color: #234bd7; border-radius: 100px; padding: 6px 14px; font-size: .78rem; }
+.checkout-status { background: #f9eedb; color: #8c1d24; border-radius: 100px; padding: 6px 14px; font-size: .78rem; font-weight: 700; }
 .checkout-status[data-status="Completed"] { background: #e6f5ed; color: #206343; }
 .checkout-status[data-status="Cancelled"] { background: #fcebed; color: #a12c35; }
 @media (max-width: 900px) { .checkout-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; } }

@@ -1,4 +1,4 @@
-﻿
+
 using System.ComponentModel.DataAnnotations;
 
 namespace DrinkStore.Models
@@ -19,8 +19,14 @@ namespace DrinkStore.Models
 
         public string ImageUrl { get; set; } = "";
 
+        public int? CategoryId { get; set; }
+
+        public Category? Category { get; set; }
+
         public ICollection<Recipe> Recipes { get; set; } = new List<Recipe>();
 
         public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
+
+        public ICollection<ProductReview> Reviews { get; set; } = new List<ProductReview>();
     }
 }

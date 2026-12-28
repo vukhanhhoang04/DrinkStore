@@ -18,8 +18,9 @@ builder.Services.AddSession(options =>
 });
 
 builder.Services.AddDbContext<DrinkStoreDb>(
-    opt => opt.UseSqlServer(
-        builder.Configuration.GetConnectionString("DrinkStoreConnection")));
+    opt => opt
+        .UseSqlServer(builder.Configuration.GetConnectionString("DrinkStoreConnection"))
+        .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning)));
 
 
 builder.Services
@@ -78,13 +79,26 @@ app.MapControllerRoute(
 
 try
 {
+    if (app.Environment.IsDevelopment())
+    {
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<DrinkStoreDb>();
+        await db.Database.MigrateAsync();
+    }
+
     await IdentitySeeder.SeedRolesAsync(app.Services);
+
+    if (app.Environment.IsDevelopment())
+    {
+        await SampleDataSeeder.SeedDevelopmentDataAsync(app.Services);
+    }
 }
-catch (SqlException ex) when (app.Environment.IsDevelopment())
+catch (Exception ex) when (app.Environment.IsDevelopment() &&
+    (ex is SqlException || ex.InnerException is SqlException))
 {
     // Public pages can render locally while SQL Server is unavailable.
     // Authentication and data-backed pages still require the configured database.
     app.Logger.LogError(ex,
-        "Cannot seed Identity roles. Check DrinkStoreConnection and start SQL Server, then restart the app.");
+        "Cannot migrate database or seed Identity roles. Check DrinkStoreConnection and start SQL Server, then restart the app.");
 }
 app.Run();

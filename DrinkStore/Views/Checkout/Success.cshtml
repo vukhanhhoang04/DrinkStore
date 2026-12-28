@@ -1,24 +1,73 @@
 @model DrinkStore.Models.Order
 @using System.Globalization
 @{
-    ViewData["Title"] = "Đặt hàng thành công";
+    ViewData["Title"] = $"Theo dõi đơn hàng #{Model.OrderId}";
     var vi = CultureInfo.GetCultureInfo("vi-VN");
+    var payment = Model.Payments.FirstOrDefault();
+    var paymentLabel = Model.PaymentMethod switch
+    {
+        "BankTransfer" => "Chuyển khoản ngân hàng / VietQR",
+        "MoMo" => "Ví điện tử MoMo",
+        _ => "Tiền mặt khi nhận hàng (COD)"
+    };
+    var paymentStatusLabel = payment?.Status == PaymentStatus.Success ? "Đã thanh toán" : "Thanh toán khi nhận hàng";
+    var stepIndex = Model.Status switch
+    {
+        OrderStatus.Pending => 1,
+        OrderStatus.Confirmed => 2,
+        OrderStatus.Preparing => 3,
+        OrderStatus.Completed => 4,
+        _ => 0
+    };
 }
 @section Styles { <link rel="stylesheet" href="~/css/checkout.css" asp-append-version="true" /> }
 <section class="checkout-page checkout-success" aria-labelledby="success-title">
     <header class="checkout-heading">
-        <span class="checkout-success-mark" aria-hidden="true">✓</span>
-        <p class="fresh-pill">DRINKSTORE / ĐÃ NHẬN ĐƠN HÀNG</p>
-        <h1 id="success-title">Cảm ơn bạn đã đặt hàng!</h1>
-        <p>Đơn hàng <strong>#@Model.OrderId</strong> đã được ghi nhận. Bạn có thể theo dõi trạng thái trong mục Đơn hàng.</p>
+        <span class="checkout-success-mark" aria-hidden="true">@(Model.Status == OrderStatus.Cancelled ? "✕" : "✓")</span>
+        <p class="fresh-pill">I-HUTECH / THEO DÕI ĐƠN HÀNG</p>
+        <h1 id="success-title">Đơn hàng #@Model.OrderId</h1>
+        <p>Đặt lúc <time datetime="@Model.OrderDate.ToString("yyyy-MM-ddTHH:mm:ss'Z'")">@Model.OrderDate.AddHours(7).ToString("dd/MM/yyyy HH:mm", vi)</time> (giờ Việt Nam)</p>
     </header>
+
+    @if (Model.Status == OrderStatus.Cancelled)
+    {
+        <div class="alert alert-danger text-center mb-4">Đơn hàng này đã bị hủy.</div>
+    }
+    else
+    {
+        <div class="order-tracker mb-4" aria-label="Tiến độ xử lý đơn hàng">
+            <div class="tracker-step @(stepIndex >= 1 ? "done" : "")"><span>1</span><strong>Chờ xác nhận</strong></div>
+            <div class="tracker-step @(stepIndex >= 2 ? "done" : "")"><span>2</span><strong>Đã xác nhận</strong></div>
+            <div class="tracker-step @(stepIndex >= 3 ? "done" : "")"><span>3</span><strong>Đang pha chế</strong></div>
+            <div class="tracker-step @(stepIndex >= 4 ? "done" : "")"><span>4</span><strong>Hoàn thành</strong></div>
+        </div>
+    }
+
     <div class="checkout-panel">
-        <h2>Thông tin đơn hàng #@Model.OrderId</h2>
-        <p class="checkout-muted">Thời gian đặt: <time datetime="@Model.OrderDate.ToString("yyyy-MM-ddTHH:mm:ss'Z'")">@Model.OrderDate.AddHours(7).ToString("dd/MM/yyyy HH:mm", vi)</time> (giờ Việt Nam)</p>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="mb-0">Chi tiết đơn hàng #@Model.OrderId</h2>
+            <span class="checkout-status" data-status="@Model.Status">@paymentStatusLabel</span>
+        </div>
+        <p class="checkout-muted mb-1"><strong>Phương thức thanh toán:</strong> @paymentLabel @(payment != null ? $"({payment.RequestKey})" : "")</p>
+        @if (!string.IsNullOrWhiteSpace(Model.Note))
+        {
+            <p class="checkout-muted mb-3"><strong>Ghi chú:</strong> @Model.Note</p>
+        }
         <ul class="checkout-items">
             @foreach (var item in Model.OrderItems)
             {
-                <li><div><strong>@item.MenuItem.Name</strong><small>@item.Quantity × @item.UnitPriceSnapshot.ToString("N0", vi) ₫ · Size @item.Size</small></div><span>@item.GetSubtotal().ToString("N0", vi) ₫</span></li>
+                <li>
+                    <div>
+                        <strong>@item.MenuItem.Name</strong>
+                        <small>Size @item.Size · Đường @item.SugarLevel · @item.IceLevel</small>
+                        @if (!string.IsNullOrWhiteSpace(item.ToppingsSummary))
+                        {
+                            <small>Topping: @item.ToppingsSummary</small>
+                        }
+                        <small>@item.Quantity × @((item.UnitPriceSnapshot + item.ToppingsTotal).ToString("N0", vi)) ₫</small>
+                    </div>
+                    <span>@item.GetSubtotal().ToString("N0", vi) ₫</span>
+                </li>
             }
         </ul>
         <dl class="checkout-totals">
@@ -26,7 +75,9 @@
             <div><dt>Giảm giá</dt><dd>@Model.Discount.ToString("N0", vi) ₫</dd></div>
             <div class="checkout-total"><dt>Tổng tiền</dt><dd>@Model.Total.ToString("N0", vi) ₫</dd></div>
         </dl>
-        <p class="checkout-muted">Đơn hàng đã được tạo. Đây không phải xác nhận thanh toán.</p>
-        <div class="checkout-actions"><a class="btn btn-primary" asp-action="MyOrders">Xem đơn hàng của tôi</a><a class="btn btn-outline-primary" asp-controller="Menu" asp-action="Index">Tiếp tục khám phá</a></div>
+        <div class="checkout-actions">
+            <a class="btn btn-primary" asp-action="MyOrders">Lịch sử đơn hàng</a>
+            <a class="btn btn-outline-primary" asp-controller="Menu" asp-action="Index">Đặt thêm món mới</a>
+        </div>
     </div>
 </section>

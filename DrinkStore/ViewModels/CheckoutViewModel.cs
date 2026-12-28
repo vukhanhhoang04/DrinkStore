@@ -15,6 +15,12 @@ namespace DrinkStore.ViewModels
         [Required(ErrorMessage = "Vui lòng nhập địa chỉ giao hàng")]
         public string Address { get; set; } = "";
 
+        [Required(ErrorMessage = "Vui lòng chọn phương thức thanh toán")]
+        public string PaymentMethod { get; set; } = "COD";
+
+        [StringLength(300, ErrorMessage = "Ghi chú tối đa 300 ký tự")]
+        public string? Note { get; set; }
+
         [StringLength(100, ErrorMessage = "Mã giảm giá quá dài")]
         public string? CouponCode { get; set; }
 

@@ -1,4 +1,4 @@
-﻿
+
 namespace DrinkStore.Models
 {
     public class Order
@@ -22,6 +22,10 @@ namespace DrinkStore.Models
         public string? CouponCode { get; set; }
 
         public Coupon? Coupon { get; set; }
+
+        public string PaymentMethod { get; set; } = "COD";
+
+        public string Note { get; set; } = "";
 
         public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
 

@@ -1,4 +1,4 @@
-﻿
+
 using DrinkStore.Models;
 using DrinkStore.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -108,9 +108,18 @@ namespace DrinkStore.Controllers
 
                 var signedInUser = await _users.FindByEmailAsync(model.Email);
 
-                if (signedInUser != null && await _users.IsInRoleAsync(signedInUser, "ShiftManager"))
+                if (signedInUser != null)
                 {
-                    return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
+                    if (await _users.IsInRoleAsync(signedInUser, "Admin") ||
+                        await _users.IsInRoleAsync(signedInUser, "ShiftManager"))
+                    {
+                        return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
+                    }
+
+                    if (await _users.IsInRoleAsync(signedInUser, "Staff"))
+                    {
+                        return RedirectToAction("Index", "Orders", new { area = "Admin", inProgress = true });
+                    }
                 }
 
                 return RedirectToAction("Index", "Menu");

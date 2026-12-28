@@ -1,14 +1,132 @@
-@{ ViewData["Title"] = "Chọn vị ngon cho ngày của bạn"; }
-<section class="fresh-intro page-width" aria-labelledby="fresh-title">
-    <p class="fresh-pill">COFFEE, TEA & A GOOD DAY</p>
-    <h1 id="fresh-title">Ngày đẹp hơn.<br /><span>Từ một ly ngon.</span></h1>
-    <p>Cà phê đúng gu, trà thơm vừa vị. Một chút tươi mới cho ngày của bạn.</p>
-    <a class="btn btn-primary" asp-controller="Menu" asp-action="Index">Tìm đồ uống yêu thích <span aria-hidden="true">→</span></a>
+@{ ViewData["Title"] = "Cà phê Phin & Trà đậm vị"; }
+
+<section class="hl-hero" aria-labelledby="hero-title">
+    <div class="page-width hl-hero-grid">
+        <div>
+            <p class="hl-hero-tag">I-HUTECH COFFEE &amp; TEA · HƯƠNG VỊ VIỆT</p>
+            <h1 id="hero-title">Cà phê phin đậm đà.<br /><span>Năng lượng mỗi ngày.</span></h1>
+            <p class="hl-hero-desc">Từ hạt cà phê rang xay nguyên chất đến những ly trà trái cây thanh mát và matcha êm dịu — I-Hutech mang đến trải nghiệm thưởng thức chuẩn gu quán quen ngay trong từng lần đặt món.</p>
+            <div class="hl-hero-actions">
+                <a class="btn btn-gold" asp-controller="Menu" asp-action="Index">Khám phá thực đơn <span aria-hidden="true">→</span></a>
+                <a class="btn btn-ghost-light" href="#our-story">Câu chuyện I-Hutech</a>
+            </div>
+            <div class="hl-hero-highlights">
+                <span>★ Phin rang xay đậm vị</span>
+                <span>★ Pha chế tươi khi đặt</span>
+                <span>★ Nhập mã WELCOME10 giảm 10%</span>
+            </div>
+        </div>
+        <div class="hl-hero-visual">
+            <div class="hl-hero-frame">
+                <img src="~/images/caphesua.jpg" alt="Cà phê sữa đá I-Hutech" width="640" height="520" fetchpriority="high" />
+                <div class="hl-hero-badge">
+                    <div>
+                        <small>BEST SELLER · I-HUTECH</small>
+                        <strong>Phin Sữa Đá Đặc Trưng</strong>
+                    </div>
+                    <a asp-controller="Menu" asp-action="Index" asp-route-q="cà phê">Đặt ngay</a>
+                </div>
+            </div>
+        </div>
+    </div>
 </section>
-<section class="drink-triptych page-width" aria-label="Khám phá các hương vị">
-    <a class="triptych-card coffee-panel" asp-controller="Menu" asp-action="Index" asp-route-q="cà phê"><img src="~/images/caphesua.jpg" alt="Cà phê sữa đá" width="600" height="700" fetchpriority="high" /><div><span>COFFEE / 01</span><h2>Đậm vị.<br />Đầy cảm hứng.</h2><b aria-hidden="true">↗</b></div></a>
-    <a class="triptych-card matcha-panel" asp-controller="Menu" asp-action="Index" asp-route-q="matcha"><img src="~/images/matcha.jpg" alt="Matcha latte với sữa tươi" width="600" height="700" fetchpriority="high" /><div><span>MATCHA / 02</span><h2>Êm dịu.<br />Theo cách bạn thích.</h2><b aria-hidden="true">↗</b></div></a>
-    <a class="triptych-card fruit-panel" asp-controller="Menu" asp-action="Index" asp-route-q="trà"><img src="~/images/tradao.jpg" alt="Trà đào cam sả mát lạnh" width="600" height="700" fetchpriority="high" /><div><span>TEA & FRUIT / 03</span><h2>Tươi mát.<br />Thêm chút yêu đời.</h2><b aria-hidden="true">↗</b></div></a>
+
+<div class="hl-ribbon" aria-hidden="true">
+    <span>CÀ PHÊ PHIN TRUYỀN THỐNG</span><b>◆</b>
+    <span>TRÀ TRÁI CÂY THANH MÁT</span><b>◆</b>
+    <span>MATCHA NHẬT BẢN</span><b>◆</b>
+    <span>TRÀ SỮA ĐẬM VỊ</span><b>◆</b>
+    <span>I-HUTECH COFFEE &amp; TEA</span>
+</div>
+
+<section class="hl-section page-width" aria-labelledby="collection-title">
+    <div class="hl-section-head">
+        <div>
+            <p class="eyebrow">KHÁM PHÁ THỰC ĐƠN</p>
+            <h2 id="collection-title">Dòng đồ uống <span>đặc trưng</span></h2>
+        </div>
+        <a class="hl-all-link" asp-controller="Menu" asp-action="Index">Xem tất cả thực đơn →</a>
+    </div>
+    <div class="drink-triptych" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));">
+        <a class="triptych-card" asp-controller="Menu" asp-action="Index" asp-route-q="cà phê">
+            <img src="~/images/caphesua.jpg" alt="Cà phê Phin I-Hutech" width="600" height="700" />
+            <div>
+                <span>CÀ PHÊ / 01</span>
+                <h3>Cà Phê Phin</h3>
+                <p>Phin sữa đá, Phin đen, Bạc xỉu và Cà phê muối đậm đà chuẩn vị.</p>
+                <span class="triptych-cta">Khám phá ngay →</span>
+            </div>
+        </a>
+        <a class="triptych-card" asp-controller="Menu" asp-action="Index" asp-route-q="trà sữa">
+            <img src="~/images/trasua.jpg" alt="Trà sữa I-Hutech" width="600" height="700" />
+            <div>
+                <span>TRÀ SỮA / 02</span>
+                <h3>Trà Sữa &amp; Topping</h3>
+                <p>Trà sữa trân châu, Oolong nướng và kem cheese tùy chọn đường đá.</p>
+                <span class="triptych-cta">Khám phá ngay →</span>
+            </div>
+        </a>
+        <a class="triptych-card" asp-controller="Menu" asp-action="Index" asp-route-q="trà">
+            <img src="~/images/travai.jpg" alt="Trà trái cây I-Hutech" width="600" height="700" />
+            <div>
+                <span>TRÀ TRÁI CÂY / 03</span>
+                <h3>Trà Trái Cây</h3>
+                <p>Trà đào cam sả, Trà vải hạt sen và Trà sen vàng thanh mát.</p>
+                <span class="triptych-cta">Khám phá ngay →</span>
+            </div>
+        </a>
+        <a class="triptych-card" asp-controller="Menu" asp-action="Index" asp-route-q="nước ép">
+            <img src="~/images/nuocepcam.jpg" alt="Nước ép tươi I-Hutech" width="600" height="700" />
+            <div>
+                <span>NƯỚC ÉP / 04</span>
+                <h3>Nước Ép Tươi</h3>
+                <p>Nước ép cam tươi, dưa hấu ép lạnh nguyên chất giàu vitamin.</p>
+                <span class="triptych-cta">Khám phá ngay →</span>
+            </div>
+        </a>
+    </div>
 </section>
-<section class="fresh-shortcuts page-width" aria-labelledby="shortcut-title"><div><p class="eyebrow">HÔM NAY BẠN THÍCH GÌ?</p><h2 id="shortcut-title">Chọn theo tâm trạng.</h2></div><div class="mood-links"><a asp-controller="Menu" asp-action="Index" asp-route-q="cà phê"><span aria-hidden="true">☀</span> Cần tỉnh táo <b>↗</b></a><a asp-controller="Menu" asp-action="Index" asp-route-q="trà sữa"><span aria-hidden="true">♡</span> Thèm ngọt ngào <b>↗</b></a><a asp-controller="Menu" asp-action="Index" asp-route-q="trà"><span aria-hidden="true">✳</span> Muốn thư giãn <b>↗</b></a></div></section>
-<section class="fresh-story page-width" id="our-story"><div class="fresh-story-title"><span aria-hidden="true">d.</span><p>MỘT CHÚT VỀ CHÚNG MÌNH</p></div><div><h2>Những điều nhỏ.<br /><span>Làm nên ngày vui.</span></h2><p>Một cuộc hẹn với bạn bè. Một phút nghỉ giữa giờ. Hay một buổi sáng dành riêng cho mình. DrinkStore ở đây để những khoảnh khắc ấy thêm một hương vị bạn yêu.</p><a class="text-link" asp-controller="Menu" asp-action="Index">Khám phá toàn bộ thực đơn →</a></div></section>
+
+<section class="hl-mood-band" aria-labelledby="shortcut-title">
+    <div class="page-width hl-mood-grid">
+        <div>
+            <p class="eyebrow">CHỌN GU HÔM NAY</p>
+            <h2 id="shortcut-title">Hôm nay bạn muốn thưởng thức gì?</h2>
+            <p>Lọc nhanh đồ uống theo tâm trạng để đặt món chỉ trong vài giây.</p>
+        </div>
+        <div class="mood-links">
+            <a asp-controller="Menu" asp-action="Index" asp-route-q="cà phê">
+                <span class="mood-icon" aria-hidden="true">☕</span>
+                <strong>Cần tỉnh táo</strong>
+                <small>Cà phê phin đậm vị cho buổi sáng tràn đầy năng lượng.</small>
+            </a>
+            <a asp-controller="Menu" asp-action="Index" asp-route-q="trà sữa">
+                <span class="mood-icon" aria-hidden="true">🧋</span>
+                <strong>Thèm ngọt ngào</strong>
+                <small>Trà sữa thơm béo cùng trân châu đường đen dẻo mềm.</small>
+            </a>
+            <a asp-controller="Menu" asp-action="Index" asp-route-q="trà">
+                <span class="mood-icon" aria-hidden="true">🍑</span>
+                <strong>Muốn giải nhiệt</strong>
+                <small>Trà đào cam sả thanh mát, sảng khoái cả ngày dài.</small>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="hl-story-band page-width" id="our-story" aria-labelledby="story-title">
+    <div class="hl-story-card">
+        <div class="hl-story-media">
+            <img src="~/images/trasua.jpg" alt="Không gian thưởng thức I-Hutech Coffee &amp; Tea" width="720" height="540" />
+            <span class="hl-story-stamp">I-HUTECH HERITAGE</span>
+        </div>
+        <div class="hl-story-body">
+            <p class="eyebrow">CÂU CHUYỆN THƯƠNG HIỆU</p>
+            <h2 id="story-title">Gắn kết cộng đồng <span>từ một ly cà phê ngon</span></h2>
+            <p>Lấy cảm hứng từ văn hóa cà phê phin truyền thống kết hợp nhịp sống năng động của thế hệ trẻ, I-Hutech chăm chút từ khâu chọn nguyên liệu, cân chỉnh từng công thức pha chế đến trải nghiệm đặt hàng nhanh gọn mỗi ngày.</p>
+            <div>
+                <a class="btn btn-gold" asp-controller="Menu" asp-action="Index">Đặt món tại I-Hutech <span aria-hidden="true">→</span></a>
+            </div>
+        </div>
+    </div>
+</section>

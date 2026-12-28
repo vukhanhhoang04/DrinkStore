@@ -1,0 +1,14 @@
+@model DrinkStore.Models.Category
+@{ ViewData["Title"] = "Thêm danh mục"; }
+<div class="container py-4" style="max-width:720px;">
+    <h2 class="mb-3">Thêm danh mục mới</h2>
+    <form asp-action="Create" method="post" class="card card-body shadow-sm">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+        <div class="mb-3"><label asp-for="Name" class="form-label">Tên danh mục</label><input asp-for="Name" class="form-control" required /><span asp-validation-for="Name" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Slug" class="form-label">Slug (tùy chọn)</label><input asp-for="Slug" class="form-control" placeholder="tu-dong-tao-neu-de-trong" /></div>
+        <div class="mb-3"><label asp-for="Description" class="form-label">Mô tả</label><textarea asp-for="Description" class="form-control" rows="2"></textarea></div>
+        <div class="mb-3"><label asp-for="DisplayOrder" class="form-label">Thứ tự hiển thị</label><input asp-for="DisplayOrder" type="number" class="form-control" /></div>
+        <div class="form-check mb-3"><input asp-for="Active" class="form-check-input" /><label asp-for="Active" class="form-check-label">Hiển thị trên cửa hàng</label></div>
+        <div class="d-flex gap-2"><button class="btn btn-primary" type="submit">Lưu danh mục</button><a class="btn btn-outline-secondary" asp-action="Index">Hủy</a></div>
+    </form>
+</div>

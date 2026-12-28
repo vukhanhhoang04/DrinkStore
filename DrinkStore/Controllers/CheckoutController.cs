@@ -16,6 +16,11 @@ namespace DrinkStore.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private const string CartKey = "Cart";
 
+        private static readonly HashSet<string> AllowedPaymentMethods = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "COD", "BankTransfer", "MoMo"
+        };
+
         public CheckoutController(DrinkStoreDb context, UserManager<ApplicationUser> userManager)
         {
             _context = context;
@@ -26,16 +31,14 @@ namespace DrinkStore.Controllers
             HttpContext.Session.GetObject<List<CartItemViewModel>>(CartKey)
             ?? new List<CartItemViewModel>();
 
-        // Trả về giá hiện tại; không dùng giá được lưu trong Session.
+        // Tính lại toàn bộ giá (món + size + topping) từ DB; không tin giá lưu trong Session.
         private async Task<(List<OrderItem>? Items, string? Error)> BuildOrderItemsAsync(
             List<CartItemViewModel> cart)
         {
-            if (cart.Count == 0 ||
-                cart.Any(x => x.Quantity < 1 || x.Quantity > 99) ||
-                cart.Select(x => x.MenuItemId).Distinct().Count() != cart.Count)
+            if (cart.Count == 0 || cart.Any(x => x.Quantity < 1 || x.Quantity > 99))
                 return (null, "Giỏ hàng không hợp lệ.");
 
-            var ids = cart.Select(x => x.MenuItemId).ToList();
+            var ids = cart.Select(x => x.MenuItemId).Distinct().ToList();
             var products = await _context.MenuItems.AsNoTracking()
                 .Where(x => ids.Contains(x.ItemId) && x.Active)
                 .ToDictionaryAsync(x => x.ItemId);
@@ -43,13 +46,60 @@ namespace DrinkStore.Controllers
             if (products.Count != ids.Count)
                 return (null, "Một số đồ uống không còn được bán.");
 
-            return (cart.Select(x => new OrderItem
+            var sizes = await _context.DrinkSizes.AsNoTracking()
+                .Where(x => x.Active)
+                .ToDictionaryAsync(x => x.Code.ToUpper());
+
+            var allToppingIds = cart.SelectMany(x => x.ToppingIds ?? new List<int>()).Distinct().ToList();
+            var toppingsMap = allToppingIds.Count == 0
+                ? new Dictionary<int, Topping>()
+                : await _context.Toppings.AsNoTracking()
+                    .Where(x => allToppingIds.Contains(x.ToppingId) && x.Active)
+                    .ToDictionaryAsync(x => x.ToppingId);
+
+            var orderItems = new List<OrderItem>();
+            foreach (var item in cart)
             {
-                MenuItemId = x.MenuItemId,
-                Quantity = x.Quantity,
-                Size = "M", // Giữ nguyên size đang dùng trong Checkout hiện tại.
-                UnitPriceSnapshot = products[x.MenuItemId].BasePrice
-            }).ToList(), null);
+                var product = products[item.MenuItemId];
+                var sizeCode = string.IsNullOrWhiteSpace(item.Size) ? "M" : item.Size.Trim().ToUpperInvariant();
+                var sizeAdj = sizes.TryGetValue(sizeCode, out var sizeObj) ? sizeObj.PriceAdjustment : 0m;
+                if (sizeObj == null) sizeCode = "M";
+
+                var validToppings = (item.ToppingIds ?? new List<int>())
+                    .Distinct()
+                    .Where(tid => toppingsMap.ContainsKey(tid))
+                    .Select(tid => toppingsMap[tid])
+                    .OrderBy(t => t.Name)
+                    .ToList();
+
+                var toppingsTotal = validToppings.Sum(t => t.Price);
+                var toppingsSummary = validToppings.Count == 0
+                    ? ""
+                    : string.Join(", ", validToppings.Select(t => $"{t.Name} (+{t.Price:N0} ₫)"));
+
+                var baseWithSize = Math.Max(0, product.BasePrice + sizeAdj);
+
+                // Cập nhật lại viewmodel để hiển thị đúng giá hiện hành
+                item.Price = product.BasePrice;
+                item.Size = sizeCode;
+                item.SizePriceAdjustment = sizeAdj;
+                item.ToppingsTotal = toppingsTotal;
+                item.ToppingsSummary = toppingsSummary;
+
+                orderItems.Add(new OrderItem
+                {
+                    MenuItemId = item.MenuItemId,
+                    Quantity = item.Quantity,
+                    Size = sizeCode,
+                    SugarLevel = string.IsNullOrWhiteSpace(item.SugarLevel) ? "100%" : item.SugarLevel,
+                    IceLevel = string.IsNullOrWhiteSpace(item.IceLevel) ? "Đá vừa" : item.IceLevel,
+                    ToppingsSummary = toppingsSummary,
+                    ToppingsTotal = toppingsTotal,
+                    UnitPriceSnapshot = baseWithSize
+                });
+            }
+
+            return (orderItems, null);
         }
 
         private async Task<(Coupon? Coupon, decimal Discount, string? Error)> GetCouponAsync(
@@ -63,7 +113,6 @@ namespace DrinkStore.Controllers
             if (coupon == null) return (null, 0m, "Mã giảm giá không tồn tại.");
 
             var now = DateTime.UtcNow;
-            // Quy ước: ValidFrom và ValidTo được lưu theo UTC.
             if (now < coupon.ValidFrom || now > coupon.ValidTo)
                 return (null, 0m, "Mã giảm giá chưa có hiệu lực hoặc đã hết hạn.");
             if (coupon.Percentage <= 0 || coupon.Percentage > 100)
@@ -71,8 +120,7 @@ namespace DrinkStore.Controllers
             if (subtotal < coupon.MinOrderValue)
                 return (null, 0m, $"Đơn hàng phải đạt tối thiểu {coupon.MinOrderValue:N0} đ để dùng mã này.");
 
-            var discount = Math.Round(subtotal * coupon.Percentage / 100m, 2,
-                MidpointRounding.AwayFromZero);
+            var discount = Math.Round(subtotal * coupon.Percentage / 100m, 2, MidpointRounding.AwayFromZero);
             return (coupon, Math.Min(subtotal, discount), null);
         }
 
@@ -91,6 +139,7 @@ namespace DrinkStore.Controllers
                 FullName = customer?.Name ?? user.FullName ?? "",
                 Phone = customer?.Phone ?? user.PhoneNumber ?? "",
                 Address = customer?.Address ?? "",
+                PaymentMethod = "COD",
                 CartItems = cart
             };
             var (items, error) = await BuildOrderItemsAsync(cart);
@@ -116,14 +165,17 @@ namespace DrinkStore.Controllers
             model.Discount = discount;
             model.AppliedCouponCode = coupon?.Code;
 
-            // Preview the discount without requiring delivery details or creating an order.
             if (intent == "applyCoupon")
             {
                 ModelState.Remove(nameof(model.FullName));
                 ModelState.Remove(nameof(model.Phone));
                 ModelState.Remove(nameof(model.Address));
+                ModelState.Remove(nameof(model.PaymentMethod));
                 return View(model);
             }
+
+            if (string.IsNullOrWhiteSpace(model.PaymentMethod) || !AllowedPaymentMethods.Contains(model.PaymentMethod))
+                ModelState.AddModelError(nameof(model.PaymentMethod), "Phương thức thanh toán không hợp lệ.");
 
             if (!ModelState.IsValid || orderItems == null) return View(model);
 
@@ -154,6 +206,7 @@ namespace DrinkStore.Controllers
                     customer.Address = model.Address;
                 }
 
+                var paymentMethod = model.PaymentMethod.Trim();
                 var order = new Order
                 {
                     Customer = customer,
@@ -163,7 +216,21 @@ namespace DrinkStore.Controllers
                     Discount = discount,
                     Total = model.Total,
                     CouponCode = coupon?.Code,
-                    OrderItems = orderItems
+                    PaymentMethod = paymentMethod,
+                    Note = (model.Note ?? "").Trim(),
+                    OrderItems = orderItems,
+                    Payments = new List<Payment>
+                    {
+                        new Payment
+                        {
+                            Amount = model.Total,
+                            Status = string.Equals(paymentMethod, "COD", StringComparison.OrdinalIgnoreCase)
+                                ? PaymentStatus.Pending
+                                : PaymentStatus.Success,
+                            RequestKey = $"IH-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}",
+                            ProviderRef = paymentMethod
+                        }
+                    }
                 };
                 _context.Orders.Add(order);
                 await _context.SaveChangesAsync();
@@ -184,6 +251,8 @@ namespace DrinkStore.Controllers
         {
             var userId = _userManager.GetUserId(User);
             var order = await _context.Orders.AsNoTracking()
+                .Include(x => x.Customer)
+                .Include(x => x.Payments)
                 .Include(x => x.OrderItems).ThenInclude(x => x.MenuItem)
                 .FirstOrDefaultAsync(x => x.OrderId == id && x.Customer.IdentityUserId == userId);
             return order == null ? NotFound() : View(order);
@@ -195,7 +264,8 @@ namespace DrinkStore.Controllers
             var userId = _userManager.GetUserId(User);
             var orders = await _context.Orders.AsNoTracking()
                 .Where(x => x.Customer.IdentityUserId == userId)
-                .Include(x => x.OrderItems)
+                .Include(x => x.Payments)
+                .Include(x => x.OrderItems).ThenInclude(x => x.MenuItem)
                 .OrderByDescending(x => x.OrderDate).ToListAsync();
             return View(orders);
         }

@@ -34,6 +34,17 @@
                 </div>
 
                 <div class="mb-3">
+                    <label asp-for="CategoryId" class="form-label">Danh mục</label>
+                    <select asp-for="CategoryId" class="form-select">
+                        <option value="">-- Chọn danh mục --</option>
+                        @foreach (var cat in (ViewBag.Categories as List<DrinkStore.Models.Category> ?? new()))
+                        {
+                            <option value="@cat.CategoryId">@cat.Name</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
                     <label asp-for="Name"
                            class="form-label">
                         Tên đồ uống

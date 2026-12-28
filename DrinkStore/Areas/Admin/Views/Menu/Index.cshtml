@@ -17,6 +17,7 @@
     <thead>
         <tr>
             <th>Tên đồ uống</th>
+            <th>Danh mục</th>
             <th>Giá bán</th>
             <th>Trạng thái</th>
             <th>Chức năng</th>
@@ -27,6 +28,7 @@
         {
             <tr>
                 <td>@item.Name</td>
+                <td>@(item.Category?.Name ?? "Chưa phân loại")</td>
                 <td>@item.BasePrice.ToString("N0") đ</td>
                 <td>
                     @if (item.Active)

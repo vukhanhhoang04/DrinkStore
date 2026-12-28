@@ -1,4 +1,4 @@
-﻿
+
 using DrinkStore.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -9,10 +9,14 @@ namespace DrinkStore.Data
     {
         public DrinkStoreDb(DbContextOptions<DrinkStoreDb> options): base(options) { }
 
-        public DbSet<User> Users => Set<User>();
+        public new DbSet<User> Users => Set<User>();
         public DbSet<Customer> Customers => Set<Customer>();
         public DbSet<ShiftManager> ShiftManagers => Set<ShiftManager>();
+        public DbSet<Category> Categories => Set<Category>();
         public DbSet<MenuItem> MenuItems => Set<MenuItem>();
+        public DbSet<DrinkSize> DrinkSizes => Set<DrinkSize>();
+        public DbSet<Topping> Toppings => Set<Topping>();
+        public DbSet<ProductReview> ProductReviews => Set<ProductReview>();
         public DbSet<Order> Orders => Set<Order>();
         public DbSet<OrderItem> OrderItems => Set<OrderItem>();
         public DbSet<Coupon> Coupons => Set<Coupon>();
@@ -177,6 +181,51 @@ namespace DrinkStore.Data
             modelBuilder.Entity<RecipeItem>()
                 .HasIndex(x => new { x.RecipeId, x.IngredientId })
                 .IsUnique();
+
+            // Danh mục - Đồ uống
+            modelBuilder.Entity<Category>()
+                .HasIndex(x => x.Name)
+                .IsUnique();
+
+            modelBuilder.Entity<MenuItem>()
+                .HasOne(x => x.Category)
+                .WithMany(x => x.MenuItems)
+                .HasForeignKey(x => x.CategoryId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            // Size & Topping
+            modelBuilder.Entity<DrinkSize>()
+                .HasIndex(x => x.Code)
+                .IsUnique();
+
+            modelBuilder.Entity<DrinkSize>()
+                .Property(x => x.PriceAdjustment)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<DrinkSize>()
+                .Property(x => x.RecipeMultiplier)
+                .HasPrecision(5, 2);
+
+            modelBuilder.Entity<Topping>()
+                .Property(x => x.Price)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<OrderItem>()
+                .Property(x => x.ToppingsTotal)
+                .HasPrecision(18, 2);
+
+            // Đánh giá sản phẩm
+            modelBuilder.Entity<ProductReview>()
+                .HasOne(x => x.MenuItem)
+                .WithMany(x => x.Reviews)
+                .HasForeignKey(x => x.MenuItemId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<ProductReview>()
+                .HasOne<ApplicationUser>()
+                .WithMany()
+                .HasForeignKey(x => x.IdentityUserId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

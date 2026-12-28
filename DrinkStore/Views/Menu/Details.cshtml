@@ -1,43 +1,240 @@
-@model DrinkStore.Models.MenuItem
+@model DrinkStore.ViewModels.MenuDetailViewModel
 @using System.Globalization
 @{
-    ViewData["Title"] = Model.Name;
+    var item = Model.Item;
+    ViewData["Title"] = item.Name;
     var vi = CultureInfo.GetCultureInfo("vi-VN");
-    var imageUrl = string.IsNullOrWhiteSpace(Model.ImageUrl) ? Url.Content("~/images/drinks.svg") : Model.ImageUrl;
+    var imageUrl = string.IsNullOrWhiteSpace(item.ImageUrl) ? Url.Content("~/images/drinks.svg") : item.ImageUrl;
+    var sugarOptions = new[] { "0%", "30%", "50%", "70%", "100%" };
+    var iceOptions = new[] { "Không đá", "Ít đá", "Đá vừa", "Nhiều đá" };
 }
-<nav class="drink-breadcrumb" aria-label="Đường dẫn"><a asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a><span aria-hidden="true">/</span><a asp-action="Index" asp-route-q="@Context.Request.Query["q"]">Thực đơn</a><span aria-hidden="true">/</span><span aria-current="page">@Model.Name</span></nav>
-<section class="drink-detail" aria-labelledby="drink-name" data-name="@Model.Name">
-    <div class="drink-detail-image product-image"><img src="@imageUrl" alt="@Model.Name" data-fallback-src="@Url.Content("~/images/drinks.svg")" width="650" height="650" fetchpriority="high" /></div>
+
+<nav class="drink-breadcrumb" aria-label="Đường dẫn">
+    <a asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a>
+    <span aria-hidden="true">/</span>
+    <a asp-action="Index" asp-route-categoryId="@item.CategoryId">@(item.Category?.Name ?? "Thực đơn")</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">@item.Name</span>
+</nav>
+
+<section class="drink-detail" aria-labelledby="drink-name" data-name="@item.Name">
+    <div class="drink-detail-image product-image">
+        <img src="@imageUrl" alt="@item.Name" data-fallback-src="@Url.Content("~/images/drinks.svg")" width="650" height="650" fetchpriority="high" />
+    </div>
     <div class="drink-detail-copy">
-        <p class="fresh-pill">DRINKSTORE / CHI TIẾT ĐỒ UỐNG</p>
-        <h1 id="drink-name">@Model.Name</h1>
-        <span class="availability">Đang phục vụ</span>
-        <p class="drink-detail-price">@Model.BasePrice.ToString("N0", vi) <span>₫</span></p>
-        <p class="drink-price-note">Giá cơ bản của đồ uống</p>
-        <div class="drink-description"><h2>Về món đồ uống này</h2><p>@(string.IsNullOrWhiteSpace(Model.Description) ? "Một lựa chọn cho phút nghỉ ngơi của bạn. Khám phá hương vị yêu thích cùng DrinkStore." : Model.Description)</p></div>
+        <p class="fresh-pill">I-HUTECH / @(item.Category?.Name ?? "CHI TIẾT ĐỒ UỐNG")</p>
+        <h1 id="drink-name">@item.Name</h1>
+        <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
+            <span class="availability">Đang phục vụ</span>
+            @if (Model.ReviewCount > 0)
+            {
+                <span class="rating-pill">★ @Model.AverageRating.ToString("0.0", CultureInfo.InvariantCulture) · @Model.ReviewCount đánh giá</span>
+            }
+        </div>
+        <p class="drink-detail-price" id="live-price" data-base-price="@item.BasePrice.ToString(CultureInfo.InvariantCulture)">
+            @item.BasePrice.ToString("N0", vi) <span>₫</span>
+        </p>
+        <p class="drink-price-note">Giá tạm tính theo size &amp; topping đang chọn</p>
+
+        <div class="drink-description">
+            <h2>Về món đồ uống này</h2>
+            <p>@(string.IsNullOrWhiteSpace(item.Description) ? "Một lựa chọn chuẩn gu tại I-Hutech Coffee & Tea." : item.Description)</p>
+        </div>
+
         <div class="drink-order-note">
             @if (User.IsInRole("Customer"))
             {
-                <form asp-controller="Cart" asp-action="Add" method="post">
-                    <input type="hidden" name="id" value="@Model.ItemId" />
-                    <label for="drink-quantity" class="form-label">Số lượng</label>
-                    <div class="d-flex flex-wrap gap-2">
-                        <input id="drink-quantity" class="form-control" type="number" name="quantity" value="1" min="1" max="99" step="1" required style="width: 85px;" />
-                        <button class="btn btn-primary" type="submit">Thêm vào giỏ hàng</button>
+                <form asp-controller="Cart" asp-action="Add" method="post" id="drink-order-form">
+                    <input type="hidden" name="id" value="@item.ItemId" />
+
+                    @if (Model.Sizes.Count > 0)
+                    {
+                        <div class="option-group">
+                            <span class="option-label">1. Chọn Size</span>
+                            <div class="option-chips">
+                                @foreach (var sz in Model.Sizes)
+                                {
+                                    var isDefault = string.Equals(sz.Code, "M", StringComparison.OrdinalIgnoreCase);
+                                    var deltaLabel = sz.PriceAdjustment == 0
+                                        ? "Chuẩn"
+                                        : (sz.PriceAdjustment > 0 ? $"+{sz.PriceAdjustment.ToString("N0", vi)} ₫" : $"{sz.PriceAdjustment.ToString("N0", vi)} ₫");
+                                    <label class="option-chip">
+                                        <input type="radio" name="size" value="@sz.Code" data-price-delta="@sz.PriceAdjustment.ToString(CultureInfo.InvariantCulture)" @(isDefault ? "checked" : null) />
+                                        <span><strong>@sz.Name</strong> <small>@deltaLabel</small></span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div class="option-group">
+                        <span class="option-label">2. Lượng đường</span>
+                        <div class="option-chips">
+                            @foreach (var s in sugarOptions)
+                            {
+                                <label class="option-chip">
+                                    <input type="radio" name="sugarLevel" value="@s" @(s == "100%" ? "checked" : null) />
+                                    <span>@s</span>
+                                </label>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="option-group">
+                        <span class="option-label">3. Lượng đá</span>
+                        <div class="option-chips">
+                            @foreach (var ice in iceOptions)
+                            {
+                                <label class="option-chip">
+                                    <input type="radio" name="iceLevel" value="@ice" @(ice == "Đá vừa" ? "checked" : null) />
+                                    <span>@ice</span>
+                                </label>
+                            }
+                        </div>
+                    </div>
+
+                    @if (Model.Toppings.Count > 0)
+                    {
+                        <div class="option-group">
+                            <span class="option-label">4. Thêm Topping (tùy chọn)</span>
+                            <div class="option-chips">
+                                @foreach (var top in Model.Toppings)
+                                {
+                                    <label class="option-chip">
+                                        <input type="checkbox" name="toppingIds" value="@top.ToppingId" data-topping-price="@top.Price.ToString(CultureInfo.InvariantCulture)" />
+                                        <span>@top.Name <small>+@top.Price.ToString("N0", vi) ₫</small></span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div class="d-flex flex-wrap align-items-end gap-3 mt-3">
+                        <div>
+                            <label for="drink-quantity" class="option-label mb-1">Số lượng</label>
+                            <input id="drink-quantity" class="form-control" type="number" name="quantity" value="1" min="1" max="99" step="1" required style="width: 92px;" />
+                        </div>
+                        <button class="btn btn-primary flex-grow-1" type="submit">Thêm vào giỏ hàng →</button>
                     </div>
                 </form>
-                <p>Bạn có thể thay đổi số lượng và tiến hành đặt hàng trong giỏ hàng.</p>
             }
             else if (User.Identity?.IsAuthenticated != true)
             {
-                <strong>Bạn muốn lưu món này vào giỏ hàng?</strong>
-                <p><a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Menu", new { id = Model.ItemId })">Đăng nhập</a> để thêm đồ uống yêu thích.</p>
+                <strong>Bạn muốn tùy chỉnh Size, Topping và đặt món này?</strong>
+                <p><a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Menu", new { id = item.ItemId })">Đăng nhập</a> bằng tài khoản khách hàng để thêm vào giỏ hàng và đặt món.</p>
             }
             else
             {
-                <p>Giỏ hàng và đặt hàng dành cho tài khoản khách hàng.</p>
+                <p class="mb-0">Chức năng giỏ hàng và đặt món dành cho tài khoản khách hàng (`Customer`).</p>
             }
         </div>
-        <a class="btn btn-primary" asp-action="Index" asp-route-q="@Context.Request.Query["q"]">← Quay lại thực đơn</a>
+        <a class="btn btn-outline-primary" asp-action="Index" asp-route-categoryId="@item.CategoryId">← Quay lại thực đơn</a>
     </div>
 </section>
+
+<section class="reviews-section" aria-labelledby="reviews-title">
+    <div class="reviews-header">
+        <div>
+            <p class="eyebrow text-uppercase" style="color:var(--accent);margin-bottom:6px;">ĐÁNH GIÁ KHÁCH HÀNG</p>
+            <h2 id="reviews-title">Nhận xét về @item.Name</h2>
+        </div>
+        @if (Model.ReviewCount > 0)
+        {
+            <div class="reviews-score">
+                <strong>@Model.AverageRating.ToString("0.0", CultureInfo.InvariantCulture)</strong>
+                <span>★ / 5 (@Model.ReviewCount đánh giá)</span>
+            </div>
+        }
+    </div>
+
+    @if (TempData["ReviewSuccess"] is string ok)
+    {
+        <div class="alert alert-success" role="status">@ok</div>
+    }
+    @if (TempData["ReviewError"] is string err)
+    {
+        <div class="alert alert-danger" role="alert">@err</div>
+    }
+
+    <div class="reviews-layout">
+        <div class="review-form-card">
+            <h3>@(Model.MyReview == null ? "Viết đánh giá của bạn" : "Cập nhật đánh giá của bạn")</h3>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <form asp-action="AddReview" method="post">
+                    <input type="hidden" name="menuItemId" value="@item.ItemId" />
+                    <div class="mb-3">
+                        <label for="review-rating" class="form-label fw-semibold">Mức độ hài lòng</label>
+                        <select id="review-rating" name="rating" class="form-select">
+                            @{ var currentRating = Model.MyReview?.Rating ?? 5; }
+                            <option value="5" selected="@(currentRating == 5)">★★★★★ — Tuyệt vời (5 sao)</option>
+                            <option value="4" selected="@(currentRating == 4)">★★★★☆ — Rất ngon (4 sao)</option>
+                            <option value="3" selected="@(currentRating == 3)">★★★☆☆ — Ổn (3 sao)</option>
+                            <option value="2" selected="@(currentRating == 2)">★★☆☆☆ — Chưa hợp khẩu vị (2 sao)</option>
+                            <option value="1" selected="@(currentRating == 1)">★☆☆☆☆ — Cần cải thiện (1 sao)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="review-comment" class="form-label fw-semibold">Cảm nhận của bạn</label>
+                        <textarea id="review-comment" name="comment" class="form-control" rows="3" maxlength="1000" placeholder="Chia sẻ hương vị, độ ngọt hoặc trải nghiệm của bạn...">@Model.MyReview?.Comment</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Gửi đánh giá</button>
+                </form>
+            }
+            else
+            {
+                <p class="text-muted mb-0"><a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Menu", new { id = item.ItemId })">Đăng nhập</a> để gửi đánh giá cho món đồ uống này.</p>
+            }
+        </div>
+
+        <div class="review-list">
+            @if (Model.Reviews.Count == 0)
+            {
+                <div class="review-card text-muted">Chưa có đánh giá nào cho đồ uống này. Hãy là người đầu tiên chia sẻ cảm nhận!</div>
+            }
+            else
+            {
+                @foreach (var review in Model.Reviews)
+                {
+                    <article class="review-card">
+                        <div class="review-card-head">
+                            <strong>@review.ReviewerName</strong>
+                            <span class="review-stars" aria-label="@review.Rating trên 5 sao">@(new string('★', review.Rating))@(new string('☆', 5 - review.Rating))</span>
+                        </div>
+                        <small class="text-muted">@review.CreatedAt.AddHours(7).ToString("dd/MM/yyyy HH:mm", vi)</small>
+                        @if (!string.IsNullOrWhiteSpace(review.Comment))
+                        {
+                            <p class="mb-0 mt-2">@review.Comment</p>
+                        }
+                    </article>
+                }
+            }
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        (() => {
+            const form = document.getElementById('drink-order-form');
+            const priceEl = document.getElementById('live-price');
+            if (!form || !priceEl) return;
+            const basePrice = Number(priceEl.dataset.basePrice || 0);
+            const fmt = new Intl.NumberFormat('vi-VN');
+            const updatePrice = () => {
+                const sizeInput = form.querySelector('input[name="size"]:checked');
+                const sizeDelta = sizeInput ? Number(sizeInput.dataset.priceDelta || 0) : 0;
+                let toppings = 0;
+                form.querySelectorAll('input[name="toppingIds"]:checked').forEach(cb => {
+                    toppings += Number(cb.dataset.toppingPrice || 0);
+                });
+                const qty = Math.max(1, Number(document.getElementById('drink-quantity')?.value || 1));
+                const unit = Math.max(0, basePrice + sizeDelta) + toppings;
+                priceEl.innerHTML = `${fmt.format(unit * qty)} <span>₫</span>`;
+            };
+            form.addEventListener('change', updatePrice);
+            form.addEventListener('input', updatePrice);
+            updatePrice();
+        })();
+    </script>
+}

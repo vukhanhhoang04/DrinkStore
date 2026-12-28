@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace DrinkStore.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[Authorize(Roles = "ShiftManager")]
+[Authorize(Roles = "Admin,ShiftManager")]
 public class IngredientsController(DrinkStoreDb db) : Controller
 {
     public async Task<IActionResult> Index(string? search, bool lowStock = false)

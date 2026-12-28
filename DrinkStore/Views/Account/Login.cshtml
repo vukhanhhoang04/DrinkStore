@@ -1,7 +1,7 @@
 @model DrinkStore.ViewModels.LoginViewModel
 @{ ViewData["Title"] = "Đăng nhập"; }
 <section class="auth-shell">
-    <div class="auth-intro"><p class="eyebrow">CHÀO MỪNG TRỞ LẠI</p><h1>Một ly quen.<br />Một ngày vui.</h1><img src="~/images/caphesua.jpg" alt="" width="350" height="200" /><p>Đăng nhập và tiếp tục khám phá hương vị bạn yêu thích tại DrinkStore.</p></div>
+    <div class="auth-intro"><p class="eyebrow">CHÀO MỪNG TRỞ LẠI I-HUTECH</p><h1>Một ly quen.<br />Năng lượng mới.</h1><img src="~/images/caphesua.jpg" alt="" width="350" height="200" /><p>Đăng nhập để tiếp tục đặt món và tận hưởng hương vị cà phê, trà đặc trưng tại I-Hutech.</p></div>
     <div class="auth-form"><h2>Đăng nhập</h2><p>Rất vui được gặp lại bạn.</p>
         <form asp-area="" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
